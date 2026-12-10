@@ -16,6 +16,7 @@ def seed_everything(seed=SEED):
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
+
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
     # Повторяемость в пределах одной среды; разные GPU могут отличаться.
@@ -24,7 +25,7 @@ def seed_everything(seed=SEED):
 
 
 def seed_worker(worker_id):
-    seed = torch.initial_seed() % 2**32
+    seed = torch.initial_seed() % 2 ** 32
     np.random.seed(seed)
     random.seed(seed)
 
@@ -49,11 +50,14 @@ def split_indices(root, seed=SEED, val_size=0.2):
     # Порядок строк соответствует порядку OxfordIIITPet(split='trainval').
     annotation = Path(root) / 'oxford-iiit-pet' / 'annotations' / 'trainval.txt'
     labels = np.array([int(line.split()[1]) - 1 for line in annotation.read_text().splitlines() if line.strip()])
+
     train_idx, val_idx = train_test_split(
         np.arange(len(labels)), test_size=val_size, random_state=seed,
         stratify=labels,
     )
+
     assert not set(train_idx) & set(val_idx)
+
     return train_idx, val_idx, labels
 
 
@@ -69,22 +73,27 @@ def make_loaders(root, device, batch_size=32, workers=2, seed=SEED,
                  augmentation=True, image_size=224):
     # Два экземпляра одного датасета нужны для разных transforms.
     train_data = datasets.OxfordIIITPet(root, split='trainval', target_types='category',
-        transform=make_transform(True, augmentation, image_size), download=True)
+                                        transform=make_transform(True, augmentation, image_size), download=True)
     val_data = datasets.OxfordIIITPet(root, split='trainval', target_types='category',
-        transform=make_transform(False, image_size=image_size), download=False)
+                                      transform=make_transform(False, image_size=image_size), download=False)
     train_idx, val_idx, labels = split_indices(root, seed)
+
     assert len(labels) == len(train_data) == len(val_data)
     assert train_data.classes == val_data.classes
+
     train_loader = make_loader(Subset(train_data, train_idx), batch_size, workers, device, True, seed)
     val_loader = make_loader(Subset(val_data, val_idx), batch_size, workers, device, False, seed)
+
     return train_loader, val_loader, train_data.classes
 
 
 def make_test_loader(root, device, classes, batch_size=32, workers=2, image_size=224):
     data = datasets.OxfordIIITPet(root, split='test', target_types='category',
-        transform=make_transform(False, image_size=image_size), download=True)
+                                  transform=make_transform(False, image_size=image_size), download=True)
+
     if data.classes != classes:
         raise ValueError('Порядок классов test отличается от train')
+
     return make_loader(data, batch_size, workers, device)
 
 
@@ -96,4 +105,5 @@ def get_device(name='auto'):
         raise RuntimeError('CUDA недоступна. В Colab выберите GPU в настройках среды.')
     if name == 'mps' and not torch.backends.mps.is_available():
         raise RuntimeError('MPS недоступен')
+
     return torch.device(name)

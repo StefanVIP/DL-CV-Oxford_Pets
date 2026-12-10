@@ -4,6 +4,7 @@ from torchvision import models
 
 class SimpleCNN(nn.Module):
     """Небольшая CNN, обучаемая с нуля; baseline."""
+
     def __init__(self, num_classes):
         super().__init__()
         self.features = nn.Sequential(
@@ -28,7 +29,9 @@ def build_model(architecture, num_classes, pretrained=False):
         model.fc = nn.Linear(model.fc.in_features, num_classes)
         return model
     if architecture == 'mobilenet_v3_small':
-        model = models.mobilenet_v3_small(weights=models.MobileNet_V3_Small_Weights.IMAGENET1K_V1 if pretrained else None)
+        model = models.mobilenet_v3_small(
+            weights=models.MobileNet_V3_Small_Weights.IMAGENET1K_V1 if pretrained else None)
         model.classifier[-1] = nn.Linear(model.classifier[-1].in_features, num_classes)
         return model
+
     raise ValueError(f'Неизвестная архитектура: {architecture}')
