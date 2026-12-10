@@ -1,0 +1,25 @@
+# Dataset
+data/
+
+# Training artifacts
+artifacts/
+artifacts_*/
+*.pt
+*.pth
+report.zip
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE
+.idea/
+.vscode/
+
+# macOS
+.DS_Store
